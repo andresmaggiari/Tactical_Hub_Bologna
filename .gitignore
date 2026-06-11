@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Notebooks and caches
+.ipynb_checkpoints/
+.cache/
+.pytest_cache/
+.virtual_documents/
+
+# Logs and backups
+*.log
+*.bak
+*backup*
+update_log.txt
+.Rhistory
+
+# Data not distributed in the public repository
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/modelo_xg.pkl
+!data/processed/modelo_xg_meta.pkl
+!data/processed/scaler_xg.pkl
+data/processed/*backup*
+
+# Generated outputs
+reports/
+outputs/
+exports/
+*.pdf
+*.html
+
+# Local exploratory material
+notebooks/.ipynb_checkpoints/
+notebooks/*BACKUP*.ipynb
+notebooks/Untitled*.ipynb
+notebooks/App nueva.ipynb

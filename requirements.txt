@@ -1,0 +1,13 @@
+dash
+dash-bootstrap-components
+Flask
+plotly
+pandas
+numpy
+scikit-learn
+reportlab
+Pillow
+pyarrow
+kaleido
+openpyxl
+papermill
