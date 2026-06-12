@@ -2795,21 +2795,47 @@ def plot_distribucion_portero_json(json_path, equipo_id, df_partido, titulo=None
 
     eventos = data['liveData']['event']
 
-    # Identificar portero del equipo
+    # Identificar portero del equipo: priorizar formación/posición antes que
+    # posición media, porque un lateral con pocos eventos muy bajos puede quedar
+    # por detrás del arquero en partidos concretos.
     df_eq = df_partido[df_partido['contestant_id']==equipo_id].copy()
-    pos = df_eq[df_eq['player_name'].notna() & df_eq['x_m'].notna()].groupby('player_name').agg(
-        x_medio=('x_m','mean')
-    ).reset_index().sort_values('x_medio')
-
-    if len(pos) == 0:
-        return go.Figure()
-
-    portero_nombre = pos.iloc[0]['player_name']
+    portero_nombre = None
+    portero_id_hint = None
+    if {"Team Player Formation", "player_name"}.issubset(df_eq.columns):
+        slot = pd.to_numeric(df_eq["Team Player Formation"], errors="coerce")
+        keepers = df_eq[(slot == 1) & df_eq["player_name"].notna()].copy()
+        sort_cols = [c for c in ["time_min", "time_sec"] if c in keepers.columns]
+        if sort_cols:
+            keepers = keepers.sort_values(sort_cols)
+        if not keepers.empty:
+            portero_nombre = keepers.iloc[0]["player_name"]
+            portero_id_hint = keepers.iloc[0].get("player_id")
+    if not portero_nombre and {"Player Position", "player_name"}.issubset(df_eq.columns):
+        pos_col = pd.to_numeric(df_eq["Player Position"], errors="coerce")
+        keepers = df_eq[(pos_col == 1) & df_eq["player_name"].notna()].copy()
+        sort_cols = [c for c in ["time_min", "time_sec"] if c in keepers.columns]
+        if sort_cols:
+            keepers = keepers.sort_values(sort_cols)
+        if not keepers.empty:
+            portero_nombre = keepers.iloc[0]["player_name"]
+            portero_id_hint = keepers.iloc[0].get("player_id")
+    if not portero_nombre:
+        pos = df_eq[df_eq['player_name'].notna() & df_eq['x_m'].notna()].groupby('player_name').agg(
+            x_medio=('x_m','mean')
+        ).reset_index().sort_values('x_medio')
+        if len(pos) == 0:
+            return go.Figure()
+        portero_nombre = pos.iloc[0]['player_name']
 
     # Buscar player_id del portero
     portero_id = None
     for e in eventos:
-        if e.get('playerName') == portero_nombre and e.get('contestantId') == equipo_id:
+        if e.get('contestantId') != equipo_id:
+            continue
+        if portero_id_hint is not None and str(e.get('playerId')) == str(portero_id_hint):
+            portero_id = e.get('playerId')
+            break
+        if e.get('playerName') == portero_nombre:
             portero_id = e.get('playerId')
             break
 
@@ -2826,7 +2852,7 @@ def plot_distribucion_portero_json(json_path, equipo_id, df_partido, titulo=None
 
     pases_gk = []
     for e in eventos:
-        if e.get('playerId') != portero_id:
+        if str(e.get('playerId')) != str(portero_id):
             continue
         if e.get('typeId') != 1:
             continue
@@ -4937,21 +4963,47 @@ def plot_distribucion_portero_json(json_path, equipo_id, df_partido, titulo=None
 
     eventos = data['liveData']['event']
 
-    # Identificar portero del equipo
+    # Identificar portero del equipo: priorizar formación/posición antes que
+    # posición media, porque un lateral con pocos eventos muy bajos puede quedar
+    # por detrás del arquero en partidos concretos.
     df_eq = df_partido[df_partido['contestant_id']==equipo_id].copy()
-    pos = df_eq[df_eq['player_name'].notna() & df_eq['x_m'].notna()].groupby('player_name').agg(
-        x_medio=('x_m','mean')
-    ).reset_index().sort_values('x_medio')
-
-    if len(pos) == 0:
-        return go.Figure()
-
-    portero_nombre = pos.iloc[0]['player_name']
+    portero_nombre = None
+    portero_id_hint = None
+    if {"Team Player Formation", "player_name"}.issubset(df_eq.columns):
+        slot = pd.to_numeric(df_eq["Team Player Formation"], errors="coerce")
+        keepers = df_eq[(slot == 1) & df_eq["player_name"].notna()].copy()
+        sort_cols = [c for c in ["time_min", "time_sec"] if c in keepers.columns]
+        if sort_cols:
+            keepers = keepers.sort_values(sort_cols)
+        if not keepers.empty:
+            portero_nombre = keepers.iloc[0]["player_name"]
+            portero_id_hint = keepers.iloc[0].get("player_id")
+    if not portero_nombre and {"Player Position", "player_name"}.issubset(df_eq.columns):
+        pos_col = pd.to_numeric(df_eq["Player Position"], errors="coerce")
+        keepers = df_eq[(pos_col == 1) & df_eq["player_name"].notna()].copy()
+        sort_cols = [c for c in ["time_min", "time_sec"] if c in keepers.columns]
+        if sort_cols:
+            keepers = keepers.sort_values(sort_cols)
+        if not keepers.empty:
+            portero_nombre = keepers.iloc[0]["player_name"]
+            portero_id_hint = keepers.iloc[0].get("player_id")
+    if not portero_nombre:
+        pos = df_eq[df_eq['player_name'].notna() & df_eq['x_m'].notna()].groupby('player_name').agg(
+            x_medio=('x_m','mean')
+        ).reset_index().sort_values('x_medio')
+        if len(pos) == 0:
+            return go.Figure()
+        portero_nombre = pos.iloc[0]['player_name']
 
     # Buscar player_id del portero
     portero_id = None
     for e in eventos:
-        if e.get('playerName') == portero_nombre and e.get('contestantId') == equipo_id:
+        if e.get('contestantId') != equipo_id:
+            continue
+        if portero_id_hint is not None and str(e.get('playerId')) == str(portero_id_hint):
+            portero_id = e.get('playerId')
+            break
+        if e.get('playerName') == portero_nombre:
             portero_id = e.get('playerId')
             break
 
@@ -4968,7 +5020,7 @@ def plot_distribucion_portero_json(json_path, equipo_id, df_partido, titulo=None
 
     pases_gk = []
     for e in eventos:
-        if e.get('playerId') != portero_id:
+        if str(e.get('playerId')) != str(portero_id):
             continue
         if e.get('typeId') != 1:
             continue
